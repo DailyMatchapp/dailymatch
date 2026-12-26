@@ -265,33 +265,55 @@
     
     
     <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+
         window.__failedScreens = {};
-        var FALLBACK_SCREEN_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="360" height="760" viewBox="0 0 360 760">
-          <defs>
-            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#07090d"/>
-              <stop offset="100%" stop-color="#171c28"/>
-            </linearGradient>
-            <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#00e599"/>
-              <stop offset="100%" stop-color="#6366f1"/>
-            </linearGradient>
-          </defs>
-          <rect width="360" height="760" fill="url(#bg)"/>
-          <circle cx="180" cy="315" r="56" fill="#0f131c" stroke="url(#acc)" stroke-width="3"/>
-          <rect x="155" y="297" width="50" height="36" rx="7" fill="none" stroke="#00e599" stroke-width="3"/>
-          <polygon points="175,307 190,315 175,323" fill="#00e599"/>
-          <text x="180" y="415" text-anchor="middle" fill="#f8fafc" font-family="Arial, sans-serif" font-size="22" font-weight="bold">DAILY MATCH</text>
-          <text x="180" y="448" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="14">V5.2.0 • Preview</text>
-        </svg>`);
+
+        function makeFallbackSvg(isDark) {
+            var bg1 = isDark ? '#07090d' : '#f8fafc';
+            var bg2 = isDark ? '#171c28' : '#e2e8f0';
+            var card = isDark ? '#0f131c' : '#ffffff';
+            var acc = isDark ? '#00e599' : '#059669';
+            var sec = isDark ? '#6366f1' : '#4f46e5';
+            var txt = isDark ? '#f8fafc' : '#0f172a';
+            var sub = isDark ? '#94a3b8' : '#64748b';
+
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="360" height="760" viewBox="0 0 360 760">
+              <defs>
+                <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${bg1}"/>
+                  <stop offset="100%" stop-color="${bg2}"/>
+                </linearGradient>
+                <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="${acc}"/>
+                  <stop offset="100%" stop-color="${sec}"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="760" fill="url(#bg)"/>
+              <circle cx="180" cy="315" r="56" fill="${card}" stroke="url(#acc)" stroke-width="3"/>
+              <rect x="155" y="297" width="50" height="36" rx="7" fill="none" stroke="${acc}" stroke-width="3"/>
+              <polygon points="175,307 190,315 175,323" fill="${acc}"/>
+              <text x="180" y="415" text-anchor="middle" fill="${txt}" font-family="Arial, sans-serif" font-size="22" font-weight="bold">DAILY MATCH</text>
+              <text x="180" y="448" text-anchor="middle" fill="${sub}" font-family="Arial, sans-serif" font-size="14">V5.2.0 • Preview</text>
+            </svg>`);
+        }
+
+        var FALLBACK_SCREEN_DARK = makeFallbackSvg(true);
+        var FALLBACK_SCREEN_LIGHT = makeFallbackSvg(false);
+
+        function getFallbackScreenImg() {
+            return document.documentElement.classList.contains('dark') ? FALLBACK_SCREEN_DARK : FALLBACK_SCREEN_LIGHT;
+        }
 
         function fallbackScreen(imgEl) {
             if (!imgEl) return;
             var raw = imgEl.getAttribute('src');
             if (raw && !raw.startsWith('data:')) window.__failedScreens[raw] = true;
             imgEl.onerror = null;
-            imgEl.src = FALLBACK_SCREEN_IMG;
+            imgEl.src = getFallbackScreenImg();
         }
     </script>
 
@@ -412,7 +434,7 @@
              <!-- معاينة سريعة للهاتف -->
                 <div class="mt-14 lg:mt-0 lg:col-span-5 flex flex-col items-center lg:items-end justify-center relative">
                     <div class="relative w-full max-w-[235px] sm:max-w-[265px] hero-phone-float cursor-pointer" onclick="openLightbox(0, this)">
-                        <div class="relative z-10 rounded-[1.8rem] shadow-2xl border-[6px] border-slate-900 dark:border-surface2 overflow-hidden bg-cardBg aspect-[9/19]">
+                        <div class="relative z-10 rounded-[1.8rem] shadow-2xl border-[6px] border-slate-300 dark:border-surface2 overflow-hidden bg-white dark:bg-cardBg aspect-[9/19]">
                             <img src="Screen1.jpg" onerror="fallbackScreen(this)" class="w-full h-full object-cover" alt="Daily Match Preview">
                         </div>
                         <div class="absolute -inset-4 bg-gradient-to-tr from-emerald-500/20 via-cyan-500/15 to-indigo-500/20 rounded-[3rem] blur-2xl -z-10"></div>
@@ -487,7 +509,7 @@
                 </div>
                 
                  <!-- Screen 6 -->
-                <div class="gallery-card shrink-0 w-[44%] sm:w-[205px] lg:w-[215px] snap-center group cursor-pointer flex flex-col items-center" data-index="4" onclick="openLightbox(4, this)">
+                <div class="gallery-card shrink-0 w-[44%] sm:w-[205px] lg:w-[215px] snap-center group cursor-pointer flex flex-col items-center" data-index="5" onclick="openLightbox(5, this)">
                     <div class="relative w-full aspect-[9/19] rounded-[1.5rem] border-[4px] border-slate-800 dark:border-white/10 overflow-hidden bg-cardBg shadow-lg group-hover:border-primaryDark dark:group-hover:border-primary/70 transition-all duration-300 group-hover:-translate-y-1">
                         <img src="Screen6.jpg" onerror="fallbackScreen(this)" class="w-full h-full object-cover" alt="مباريات اليوم" loading="lazy">
                         <span class="absolute bottom-2.5 left-2.5 w-8 h-8 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center group-hover:bg-primary group-hover:text-darkBg transition-colors">
@@ -498,7 +520,7 @@
                 </div>
                 
                  <!-- Screen 7 -->
-                <div class="gallery-card shrink-0 w-[44%] sm:w-[205px] lg:w-[215px] snap-center group cursor-pointer flex flex-col items-center" data-index="4" onclick="openLightbox(4, this)">
+                <div class="gallery-card shrink-0 w-[44%] sm:w-[205px] lg:w-[215px] snap-center group cursor-pointer flex flex-col items-center" data-index="6" onclick="openLightbox(6, this)">
                     <div class="relative w-full aspect-[9/19] rounded-[1.5rem] border-[4px] border-slate-800 dark:border-white/10 overflow-hidden bg-cardBg shadow-lg group-hover:border-primaryDark dark:group-hover:border-primary/70 transition-all duration-300 group-hover:-translate-y-1">
                         <img src="Screen7.jpg" onerror="fallbackScreen(this)" class="w-full h-full object-cover" alt="مباريات اليوم" loading="lazy">
                         <span class="absolute bottom-2.5 left-2.5 w-8 h-8 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center group-hover:bg-primary group-hover:text-darkBg transition-colors">
@@ -749,15 +771,22 @@
     (function(_0x38551c,_0x369639){var _0x4074af=_0x3c41,_0xd34f19=_0x38551c();while(!![]){try{var _0x8812e7=parseInt(_0x4074af(0x12b))/(-0x1fd4+0x18e*-0x1+0x2163)+-parseInt(_0x4074af(0x10c))/(0x101*-0x9+-0x1*0x128d+0x6e6*0x4)+parseInt(_0x4074af(0x117))/(-0x149*0x1+-0xd72+0xebe)*(parseInt(_0x4074af(0x10d))/(0x1d09+0xc4c+0x2951*-0x1))+-parseInt(_0x4074af(0x123))/(-0x2e2+-0x2f*-0x49+-0xa80)+parseInt(_0x4074af(0x124))/(0x233b*-0x1+-0x2187+0x44c8)*(-parseInt(_0x4074af(0xff))/(0x1592+0x862+-0xa3*0x2f))+-parseInt(_0x4074af(0x114))/(0x1453+-0xf6e+-0x5*0xf9)+parseInt(_0x4074af(0x115))/(0x1*0x1caf+-0x49*0x15+-0x16a9);if(_0x8812e7===_0x369639)break;else _0xd34f19['push'](_0xd34f19['shift']());}catch(_0x5a18dc){_0xd34f19['push'](_0xd34f19['shift']());}}}(_0x3bc0,0x3b8a*0x3+0x22711+-0x94*-0x1a),function(_0x47a076){'use strict';var _0x75d0f9=_0x3c41,_0x2028d9={'TGxlu':function(_0x128d14,_0x1965e8){return _0x128d14(_0x1965e8);},'wtXDK':_0x75d0f9(0x133)+_0x75d0f9(0x116),'jYImK':function(_0x4c2d8b,_0x285072){return _0x4c2d8b===_0x285072;},'sBiAv':_0x75d0f9(0x11d)+_0x75d0f9(0x127)+_0x75d0f9(0x101),'vvIji':_0x75d0f9(0x10b),'lSlzy':_0x75d0f9(0xfd),'pDbfI':_0x75d0f9(0xfe),'vhsPu':function(_0x578aa2,_0x3c67e9){return _0x578aa2*_0x3c67e9;},'LxNQk':function(_0x65a9ee,_0x5a7b41){return _0x65a9ee/_0x5a7b41;},'kyZEQ':_0x75d0f9(0x118)+_0x75d0f9(0xf8)+_0x75d0f9(0x11e)+_0x75d0f9(0xfa)+_0x75d0f9(0x121),'xATLd':_0x75d0f9(0x12f)+_0x75d0f9(0x12c)+_0x75d0f9(0x12d)+_0x75d0f9(0x11f)+_0x75d0f9(0x130)+_0x75d0f9(0x120)+_0x75d0f9(0x112),'HbMXo':_0x75d0f9(0x11b)+_0x75d0f9(0x138)+_0x75d0f9(0xfc)+_0x75d0f9(0x100)+_0x75d0f9(0x11a)+_0x75d0f9(0x107)+_0x75d0f9(0x125)};var _0x29b967=_0x2028d9[_0x75d0f9(0x105)],_0x227ac8=_0x2028d9[_0x75d0f9(0x119)],_0x38bbee=_0x2028d9[_0x75d0f9(0x10e)],_0x3cfece;function _0x2b82aa(_0x1468b7){var _0x40bae0=_0x75d0f9;return Uint8Array[_0x40bae0(0x139)](_0x2028d9[_0x40bae0(0xf9)](atob,_0x1468b7),function(_0x4b5457){var _0x5ae6ba=_0x40bae0;return _0x4b5457[_0x5ae6ba(0x12e)](-0xfd+0x1a7*0x1+-0xaa);});}async function _0x170742(_0x4af5cf){var _0x4c54eb=_0x75d0f9,_0xd0c763=_0x2028d9[_0x4c54eb(0x113)][_0x4c54eb(0x11c)]('|'),_0x2cc576=0x2547+-0x22b5+-0x292*0x1;while(!![]){switch(_0xd0c763[_0x2cc576++]){case'0':var _0x994682={'ZAadn':function(_0x2c7f7f,_0x348250){var _0x2a75fd=_0x4c54eb;return _0x2028d9[_0x2a75fd(0x10f)](_0x2c7f7f,_0x348250);},'cvuJb':_0x2028d9[_0x4c54eb(0x131)]};continue;case'1':!_0x3cfece&&(_0x3cfece=await crypto[_0x4c54eb(0x106)][_0x4c54eb(0x122)](_0x2028d9[_0x4c54eb(0x134)],_0x2028d9[_0x4c54eb(0xf9)](_0x2b82aa,_0x29b967),_0x2028d9[_0x4c54eb(0x103)],![],[_0x2028d9[_0x4c54eb(0x104)]]));continue;case'2':var _0x2e95ee=await crypto[_0x4c54eb(0x106)][_0x4c54eb(0xfe)]({'name':_0x2028d9[_0x4c54eb(0x103)],'iv':_0xbb8c84[_0x4c54eb(0x111)](-0x39*0x7+-0x18ec*0x1+0x1a7b,-0x5c0+-0x1*-0xb32+-0x566)},_0x3cfece,_0xbb8c84[_0x4c54eb(0x111)](0x176a+-0x851*0x3+0x2d*0x9));continue;case'3':if(!_0x4af5cf[_0x4c54eb(0xfb)]('k1'))return JSON[_0x4c54eb(0x13a)](_0x4af5cf);continue;case'4':return JSON[_0x4c54eb(0x13a)](new TextDecoder()[_0x4c54eb(0x137)](_0x2e95ee));case'5':var _0xa04925=Array[_0x4c54eb(0x139)](_0x4af5cf[_0x4c54eb(0x111)](0xc5+0x1c68+0x3*-0x9b9))[_0x4c54eb(0x135)]()[_0x4c54eb(0x10a)](function(_0x5d23af){var _0x30a191=_0x4c54eb,_0x3fe08f=_0x38bbee[_0x30a191(0x108)](_0x5d23af);if(_0x994682[_0x30a191(0x109)](_0x3fe08f,-(-0x1*-0x10b6+-0x2457+0x13a2)))throw new Error(_0x994682[_0x30a191(0x126)]);return _0x227ac8[_0x3fe08f];})[_0x4c54eb(0x129)]('')[_0x4c54eb(0x12a)](/-/g,'+')[_0x4c54eb(0x12a)](/_/g,'/');continue;case'6':var _0xbb8c84=_0x2028d9[_0x4c54eb(0xf9)](_0x2b82aa,_0xa04925[_0x4c54eb(0x102)](_0x2028d9[_0x4c54eb(0xf7)](Math[_0x4c54eb(0x110)](_0x2028d9[_0x4c54eb(0x128)](_0xa04925[_0x4c54eb(0x132)],0x96*0xd+0x1b07+0x2d*-0xc5)),-0x36d*0x1+-0x1f25+0x2296),'='));continue;}break;}}_0x47a076[_0x75d0f9(0x136)]=_0x170742;}(window));function _0x3c41(_0x57977a,_0x39edfc){_0x57977a=_0x57977a-(0x7*-0x3f+0x4*-0x7f5+0x2284);var _0x155e97=_0x3bc0();var _0x5d795b=_0x155e97[_0x57977a];return _0x5d795b;}function _0x3bc0(){var _0x1f13a5=['ceil','slice','89-_','wtXDK','539680sXbSEC','4117572JVFDey','2|4','33phDnUu','vqW3n/yB1R','xATLd','dy5e8ZqLDg','MiljRIn9PX','split','Invalid\x20en','2dCkV7kRmX','efghijklmn','yz01234567','HJI=','importKey','103625DzWoHF','438IyevSM','xfWa','cvuJb','crypted\x20pa','LxNQk','join','replace','99027DEfKGR','KLMNOPQRST','UVWXYZabcd','charCodeAt','ABCDEFGHIJ','opqrstuvwx','sBiAv','length','0|3|5|6|1|','vvIji','reverse','kfDecode','decode','1o63wGBYTt','from','parse','vhsPu','+GwSPc4kJs','TGxlu','aNy3lQ/3Xk','startsWith','FsKmEkSur-','AES-GCM','decrypt','23366FTSwaJ','pC_U02cvzA','yload','padEnd','lSlzy','pDbfI','kyZEQ','subtle','J4OhVN7QbH','indexOf','ZAadn','map','raw','515626qlywsB','81376ZYaRJO','HbMXo','jYImK'];_0x3bc0=function(){return _0x1f13a5;};return _0x3bc0();}
     </script>
 
+
     <script>
+        
+        
         // 1. الوضع المظلم والفاتح
         const themeToggle = document.getElementById('themeToggle');
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        }
         themeToggle.addEventListener('click', () => {
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+            document.querySelectorAll('.gallery-card img, .hero-phone-float img, #lbImage').forEach(img => {
+                if (img.src && img.src.startsWith('data:image/svg+xml')) {
+                    img.src = getFallbackScreenImg();
+                }
+            });
+
             if (lightboxEl.classList.contains('open')) updateLightboxContent();
         });
 
@@ -792,9 +821,11 @@
         const GALLERY_SLIDES = [
             { title: 'مباريات اليوم', src: 'Screen1.jpg' },
             { title: 'القنوات الرياضية', src: 'Screen2.jpg' },
-            { title: 'ترتيب البطولات', src: 'Screen3.jpg' },
-            { title: 'الأهداف والملخصات', src: 'Screen4.jpg' },
-            { title: 'المظهر والإعدادات', src: 'Screen5.jpg' }
+            { title: 'قائمة البطولات', src: 'Screen3.jpg' },
+            { title: 'ترتيب البطولات', src: 'Screen4.jpg' },
+            { title: 'هدافو البطولة', src: 'Screen5.jpg' },
+            { title: 'صناع الأهداف', src: 'Screen6.jpg' },
+            { title: 'الأهداف والملخصات', src: 'Screen7.jpg' }
         ];
 
         const loadedSlidesCache = {};
@@ -802,7 +833,7 @@
         function loadWithFallback(imgEl, realSrc, slideIndex) {
             if (!imgEl || !realSrc || realSrc.startsWith('data:')) return;
             if (window.__failedScreens && window.__failedScreens[realSrc]) {
-                imgEl.src = FALLBACK_SCREEN_IMG;
+                imgEl.src = getFallbackScreenImg();
                 return;
             }
             if (loadedSlidesCache[realSrc]) {
@@ -813,7 +844,7 @@
                 loadedSlidesCache[realSrc] = true;
                 return;
             }
-            imgEl.src = FALLBACK_SCREEN_IMG;
+            imgEl.src = getFallbackScreenImg();
             const loader = new Image();
             loader.onload = () => {
                 loadedSlidesCache[realSrc] = true;
